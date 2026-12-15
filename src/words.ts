@@ -29,8 +29,8 @@ export function getWordOfTheDay() {
   if (location.search) {
     try {
       const query = normalizeGreekWord(decodeBase64Unicode(location.search.slice(1)))
-      if (query.length !== 5) {
-        alert(`Incorrect aantal karakters in jouw gekozen woord. ${defaultMessage}`)
+      if (!/^[Α-ΡΣ-Ω]{5}$/.test(query)) {
+        alert(`Ongeldig woord in de link. ${defaultMessage}`)
       } else {
         return query
       }
@@ -66,17 +66,17 @@ export let allWords = [...answers, ...allowedGuesses]
 export function setWordList(words: string[]) {
   const normalizedWords = words
     .map((word) => normalizeGreekWord(word))
-    .filter((word) => word.length === 5)
+    .filter((word) => /^[Α-ΡΣ-Ω]{5}$/.test(word))
   if (normalizedWords.length === 0) {
-    return
+    throw new Error("Lege woordenlijst")
   }
   answers = normalizedWords
   allowedGuesses = normalizedWords
   allWords = [...answers, ...allowedGuesses]
 }
 
-export async function loadWordsFromUrl(url: string) {
-  const response = await fetch(url)
+export async function loadWordsFromUrl(url: string, signal?: AbortSignal) {
+  const response = await fetch(url, { signal })
   if (!response.ok) {
     throw new Error(`Failed to load word list: ${response.status}`)
   }

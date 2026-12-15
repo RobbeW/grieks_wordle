@@ -1,13 +1,21 @@
 <script setup lang="ts">
-import { LetterState } from './types'
+import { LetterState, describe } from './types'
 
 defineProps<{
   letterStates: Record<string, LetterState>
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'key', key: string): void
 }>()
+
+function press(event: MouseEvent, key: string) {
+  // Pointer users can submit with physical Enter. Keep focus for Tab users.
+  if (event.detail > 0 && document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur()
+  }
+  emit('key', key)
+}
 
 const rows = [
   'αβγδεζηθ'.toUpperCase().split(''),
@@ -29,23 +37,23 @@ const rows = [
             ? 'Invoeren'
             : key === 'Backspace'
               ? 'Letter verwijderen'
-              : key
+              : describe(key, letterStates[key])
         "
         type="button"
-        @click="$emit('key', key)"
+        @click="press($event, key)"
       >
         <template v-if="key === 'Enter'">
           <span class="key-label--enter">Enter</span>
           <span class="key-label--enter-icon" aria-hidden="true">↵</span>
         </template>
-        <span v-else-if="key !== 'Backspace'">{{ key }}</span>
+        <span v-else-if="key !== 'Backspace'">{{ key.toUpperCase() }}</span>
         <svg
           v-else
           aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           height="24"
           viewBox="0 0 24 24"
-          width="24"
+          width="19"
         >
           <path
             fill="currentColor"

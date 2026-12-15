@@ -1,255 +1,246 @@
+* { box-sizing: border-box }
 body {
-  font-family: 'Roboto', 'Clear Sans', 'Helvetica Neue', Arial, sans-serif;
-  text-align: center;
-  max-width: 100%;
   margin: 0;
-  background: #f6f7fb;
+  color: var(--ink);
+  background: var(--bg);
+  font: 16px/1.45 system-ui, sans-serif;
 }
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-.correct,
-.present,
-.absent {
-  color: #fff !important;
-}
-
-.correct {
-  background-color: #6aaa64 !important;
-}
-
-.present {
-  background-color: #c9b458 !important;
-}
-
-.absent {
-  background-color: #787c7e !important;
-}
-
-#keyboard {
-  width: 100%;
-  max-width: 560px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 10px 6px;
-  background: #ffffff;
-  border-radius: 14px;
-  box-shadow: 0 12px 30px rgba(31, 41, 55, 0.12);
-}
-
-#keyboard .row {
-  display: flex;
+button, input, textarea { font: inherit; color: inherit }
+button, .button {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
   gap: 6px;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  background: white;
+  padding: 0 16px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 150ms var(--ease-out);
 }
-
-#keyboard .spacer {
-  width: 28px;
+button:disabled { color: var(--muted); background: var(--bg); cursor: default }
+a { color: var(--brand-purple) }
+:focus-visible { outline: 3px solid var(--brand-purple); outline-offset: 2px }
+.primary, .create { background: var(--brand-purple); border-color: transparent; color: white }
+@media (hover: hover) {
+  button:enabled:hover, .button:hover { transform: translateY(-1px); border-color: var(--brand-purple) }
+  .primary:hover, .create:hover { background: var(--brand-purple-dark) }
 }
+button:active { transform: translateY(1px) }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 
+/* Launch */
+.aik-launch { background: var(--brand-purple); user-select: none }
+.aik-launch__mark {
+  display: flex;
+  gap: .16em;
+  font-size: clamp(26px, 8vw, 46px);
+  margin-bottom: .35em;
+}
+.aik-launch__mark span {
+  width: 1.65em;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: .31em;
+  animation: aik-rise 380ms calc(var(--i) * 110ms) var(--ease-out) both;
+}
+.aik-launch__mark b {
+  font: bold 1em Georgia, serif;
+  animation: aik-rise 300ms calc(170ms + var(--i) * 100ms) var(--ease-out) both;
+}
+.aik-launch__title {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-size: clamp(14px, 4vw, 21px);
+  animation: aik-rise 300ms 650ms var(--ease-out) both;
+}
+.wait { margin: 25vh auto; width: min(90%, 360px) }
+.aik-skeleton { margin-top: 20px; height: 32vh }
+
+/* Size the six rows from the space left after the controls. */
+:root {
+  --head: 76px;
+  --status: 64px;
+  --key: clamp(44px, 6.2vh, 56px);
+  --gap: 8px;
+  --space: 30px;
+  --bottom: max(16px, env(safe-area-inset-bottom));
+}
+header { border-bottom: 1px solid var(--border); background: var(--card) }
+.bar, .heading, h1, .actions, li { display: flex; align-items: center; gap: 12px }
+.bar { white-space: nowrap; height: var(--head); max-width: 860px; padding: 0 20px; margin: auto }
+h1, h2 { font: bold 28px/1.1 Georgia, serif; margin: 0 auto 0 0; letter-spacing: -.035em }
+.logo {
+  background: var(--brand-purple);
+  color: white;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-size: 24px;
+  transform: rotate(-6deg);
+}
+.create svg { width: 17px; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
+.help, .heading button { width: 42px; padding: 0; font-size: 19px }
+main {
+  --height: 100vh;
+  --keyboard: calc(3 * var(--key) + 12px);
+  --available: calc(var(--height) - var(--head) - var(--status) - var(--keyboard) - var(--space) - var(--bottom) - 3px);
+  --cell: max(30px, min(66px, (100vw - 32px - 4 * var(--gap)) / 5, (var(--available) - 5 * var(--gap)) / 6));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 6px var(--bottom);
+}
+@supports (height: 100dvh) { main { --height: 100dvh } }
+.status {
+  min-height: var(--status);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
+}
+.status strong { color: var(--brand-purple); letter-spacing: .06em }
+.error { color: #a71a38 }
+.board, #keyboard { display: grid; gap: var(--gap) }
+.row { display: flex; justify-content: center; gap: var(--gap) }
+.tile {
+  width: var(--cell);
+  height: var(--cell);
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #dcd7e4;
+  border-radius: 12px;
+  background: white;
+  position: relative;
+  font: bold calc(var(--cell) * .5)/1 Georgia, serif;
+}
+.active .tile { border: 2px solid #ae97e4 }
+.active .cursor { border-color: var(--brand-purple); background: #f0ebff }
+.cursor::before, #keyboard button:active::before {
+  content: '';
+  position: absolute;
+  height: 3px;
+  bottom: 4px;
+  left: 28%;
+  right: 28%;
+  background: var(--brand-purple);
+}
+.error + .board .active .tile { border-color: #a71a38 }
+#keyboard, .result { margin-top: var(--space); width: min(100%, 560px); gap: 6px }
+#keyboard .row { gap: 5px }
 #keyboard button {
+  position: relative;
   flex: 1;
   min-width: 0;
-  height: 52px;
-  border-radius: 12px;
-  border: 1px solid #d7d9e0;
-  background: #f3f4f8;
-  color: #1f2937;
-  font-size: 16px;
+  min-height: 0;
+  height: var(--key);
+  padding: 0;
+  border-radius: 10px;
+  background: #e8e4ef;
+  border: 0;
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s ease;
-  box-shadow: 0 3px 0 #d1d5db;
-  touch-action: manipulation;
-  -webkit-user-select: none;
   user-select: none;
-  -webkit-tap-highlight-color: transparent;
 }
-
-#keyboard .key-label--enter-icon {
-  display: none;
+#keyboard .big { flex: 1.5; background: #ddd2ff; color: var(--brand-purple-dark); font-size: 14px }
+#keyboard .spacer { width: 4% }
+.key-label--enter-icon { display: none }
+#keyboard button:focus-visible { outline-offset: 0; outline-color: #a71a38 }
+.tile.correct, #keyboard .correct { background: var(--brand-purple); color: white; border-color: transparent }
+.tile.present, #keyboard .present { background: #ffce58; color: var(--ink); border-color: transparent }
+.tile.absent, #keyboard .absent { background: #574e65; color: white; border-color: transparent }
+.correct::after, .present::after, .absent::after {
+  position: absolute;
+  right: 9%;
+  bottom: 5%;
+  font: bold 11px/1 system-ui;
 }
-
-#keyboard .key-label--enter {
-  display: inline;
+.correct::after { content: '✓' }
+.present::after { content: '•' }
+.absent::after { content: '–' }
+#keyboard button:active::before { background: currentColor }
+.result { text-align: center }
+.result p { margin: 0 0 10px }
+.actions { justify-content: center; gap: 8px; flex-wrap: wrap }
+dialog {
+  width: min(440px, 94vw);
+  padding: 24px;
+  border: none;
+  border-radius: 16px;
+  color: var(--ink);
+  max-height: 92dvh;
 }
-
-#keyboard button.big {
-  flex: 1.4;
-  font-size: 14px;
-  padding: 0 6px;
-  line-height: 1;
-  text-transform: none;
-  letter-spacing: 0.2px;
+dialog[open] { animation: aik-rise 200ms var(--ease-out) }
+dialog::backdrop { background: #16003388 }
+.heading { margin-bottom: 20px }
+dialog p, .result p { color: var(--muted); font-size: 15px }
+ul { padding: 0; display: grid; gap: 6px }
+li { --cell: 38px }
+input, textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #aaa2b6; margin: 8px 0 }
+textarea { min-height: 160px }
+p:empty { margin: 0 }
+@media (max-width: 540px), (max-height: 740px) {
+  :root { --head: 62px; --status: 48px; --gap: 6px; --space: 18px }
+  .bar { gap: 7px; padding: 0 10px }
+  h1 { font-size: clamp(17px, 5vw, 24px); gap: 7px }
+  .logo { height: 30px; width: 30px; font-size: 19px; border-radius: 8px }
+  .create, .help { font-size: 12px; min-height: 36px; padding: 0 10px; gap: 3px }
+  .help { font-size: 17px; width: 36px; padding: 0 }
+  .status { font-size: 13px }
+  .tile { border-radius: 10px }
+  #keyboard .row { gap: 3px }
+  #keyboard button { border-radius: 8px; font-size: 15px }
+  .key-label--enter { display: none }
+  .key-label--enter-icon { display: inline; font-size: 20px }
+  .actions > * { font-size: 13px; padding: 0 10px }
 }
-
-#keyboard button:hover {
-  background: #e7e9f4;
+@media (max-width: 389px) {
+  .create svg { display: none }
+  .bar { gap: 5px }
+  dialog { padding: 16px }
 }
-
-#keyboard button:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #c7cbd6;
+@media (max-width: 359px) {
+  .logo { display: none }
 }
-
-#keyboard button.correct,
-#keyboard button.present,
-#keyboard button.absent {
-  color: #fff;
-  border-color: transparent;
-  box-shadow: none;
+@media (max-height: 600px) {
+  :root { --head: 50px; --status: 36px; --space: 10px; --gap: 4px; --bottom: 6px }
 }
-
-#keyboard button.correct {
-  background: #2ea043;
+@media (min-width: 560px) and (max-height: 490px) {
+  main {
+    --cell: min(52px, (var(--height) - 88px) / 6, 6vw);
+    display: grid;
+    grid-template-columns: auto minmax(0, 560px);
+    grid-template-rows: auto 1fr;
+    column-gap: 16px;
+    justify-content: center;
+    padding-top: 6px;
+  }
+  .board { grid-column: 1; grid-row: 1 / 3 }
+  .status, #keyboard, .result { grid-column: 2; margin: 0; justify-self: center }
+  #keyboard { align-self: start }
+  .key-label--enter { display: none }
+  .key-label--enter-icon { display: inline }
 }
-
-#keyboard button.present {
-  background: #d29922;
+@media (prefers-reduced-motion: reduce) {
+  .aik-launch__mark span, .aik-launch__mark b, .aik-launch__title, dialog[open] { animation-name: aik-fade }
+  .aik-loader__dots i, .aik-skeleton::after { animation-name: aik-pulse }
+  button, .button { transition: none }
+  button:enabled:hover, button:active, .button:hover { transform: none }
 }
-
-#keyboard button.absent {
-  background: #9aa0aa;
-}
-
-@media (max-width: 600px) {
-  #keyboard {
-    padding: 10px 6px 4px;
-  }
-
-  #keyboard .row {
-    gap: 4px;
-  }
-
-  #keyboard button {
-    height: 46px;
-    font-size: 14px;
-  }
-
-  #keyboard .key-label--enter {
-    display: none;
-  }
-
-  #keyboard .key-label--enter-icon {
-    display: inline;
-    font-size: 18px;
-  }
-}
-
-@media (hover: none) and (pointer: coarse) {
-  #keyboard .key-label--enter {
-    display: none;
-  }
-
-  #keyboard .key-label--enter-icon {
-    display: inline;
-    font-size: 18px;
-  }
-}
-
-
-
-@media (min-width: 768px) {
-  #keyboard {
-    max-width: 720px;
-    padding: 16px 12px 8px;
-    gap: 10px;
-  }
-
-  #keyboard button {
-    height: 58px;
-    font-size: 18px;
-  }
-
-  #keyboard button.big {
-    font-size: 15px;
-  }
-}
-
-@media (min-width: 1024px) {
-  #keyboard {
-    max-width: 860px;
-    padding: 18px 14px 10px;
-  }
-
-  #keyboard button {
-    height: 66px;
-    font-size: 20px;
-  }
-
-  #keyboard button.big {
-    font-size: 16px;
-  }
-}
-
-@media (min-width: 1440px) {
-  #keyboard {
-    max-width: 980px;
-    padding: 20px 16px 12px;
-  }
-
-  #keyboard button {
-    height: 74px;
-    font-size: 22px;
-  }
-
-  #keyboard button.big {
-    font-size: 17px;
-  }
-}
-
-@media (max-width: 520px) and (max-height: 900px) {
-  #keyboard button {
-    height: clamp(38px, 6.5dvh, 46px);
-  }
-}
-
-@media (min-width: 521px) and (max-height: 900px) {
-  #keyboard {
-    padding: 8px 10px 6px;
-    gap: 6px;
-  }
-
-  #keyboard .row {
-    gap: 4px;
-  }
-
-  #keyboard button {
-    height: clamp(38px, 6.5dvh, 58px);
-    font-size: clamp(15px, 2.4vh, 20px);
-  }
-
-  #keyboard button.big {
-    font-size: 14px;
-  }
-}
-
-@media (max-height: 500px) {
-  #keyboard {
-    padding: 4px;
-    gap: 3px;
-    border-radius: 8px;
-  }
-
-  #keyboard .row {
-    gap: 3px;
-  }
-
-  #keyboard button {
-    height: clamp(30px, 8dvh, 36px);
-    border-radius: 7px;
-    font-size: 13px;
-  }
-
-  #keyboard button.big {
-    padding: 0 3px;
-    font-size: 12px;
-  }
-}
+main:focus { outline: none }

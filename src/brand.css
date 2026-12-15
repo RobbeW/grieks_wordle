@@ -1,0 +1,42 @@
+:root {
+  --brand-purple: #5200FF;
+  --brand-purple-dark: #3700B3;
+  --brand-accent: #FFFFFF;
+  --brand-aqua: var(--brand-accent); /* deprecated alias: the green accent was replaced by white */
+  --bg: #F8F7F3;
+  --card: #FFFFFF;
+  --ink: #160033;
+  --muted: #625B70;
+  --border: #E2DDEA;
+  --motion-fast: 150ms;
+  --motion-medium: 260ms;
+  --motion-slow: 520ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.aik-launch {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  color: #FFFFFF;
+  background: radial-gradient(ellipse at 50% 33%, rgba(255, 255, 255, 0.12), transparent 64%), var(--brand-purple);
+  transition: opacity 240ms var(--ease-standard);
+}
+.aik-launch.is-leaving { opacity: 0; }
+.aik-launch__content { display: grid; justify-items: center; gap: 0.5rem; text-align: center; }
+.aik-loader { display: grid; align-content: start; gap: 0.85rem; padding: 1.5rem; background: var(--card); }
+.aik-loader__line { display: flex; align-items: center; gap: 0.65rem; margin: 0; color: var(--muted); font-weight: 600; }
+.aik-loader__dots { display: inline-flex; gap: 4px; }
+.aik-loader__dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-purple); animation: aik-dot-pulse 900ms var(--ease-standard) infinite; }
+.aik-loader__dots i:nth-child(2) { animation-delay: 120ms; }
+.aik-loader__dots i:nth-child(3) { animation-delay: 240ms; }
+.aik-skeleton { position: relative; overflow: hidden; border-radius: 10px; background: #F1EDF8; }
+.aik-skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.86), transparent); animation: aik-shimmer 1200ms var(--ease-standard) infinite; }
+@keyframes aik-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes aik-dot-pulse { 0%, 100% { transform: scale(0.6); opacity: 0.52; } 50% { transform: scale(1); opacity: 1; } }
+@keyframes aik-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes aik-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes aik-pulse { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
