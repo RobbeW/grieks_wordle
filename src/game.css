@@ -11,7 +11,7 @@ button, .button {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 42px;
+  min-height: 44px;
   border: 1px solid var(--border);
   background: white;
   padding: 0 16px;
@@ -28,11 +28,12 @@ button:disabled { color: var(--muted); background: var(--bg); cursor: default }
 a { color: var(--brand-purple) }
 :focus-visible { outline: 3px solid var(--brand-purple); outline-offset: 2px }
 .primary, .create { background: var(--brand-purple); border-color: transparent; color: white }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   button:enabled:hover, .button:hover { transform: translateY(-1px); border-color: var(--brand-purple) }
   .primary:hover, .create:hover { background: var(--brand-purple-dark) }
 }
-button:active { transform: translateY(1px) }
+button:enabled:active, .button:active { transform: scale(var(--motion-press-scale)) }
+.help:enabled:active, .heading button:enabled:active { transform: scale(var(--motion-press-scale-icon)) }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 
 /* Launch */
@@ -92,7 +93,7 @@ h1, h2 { font: bold 28px/1.1 Georgia, serif; margin: 0 auto 0 0; letter-spacing:
   transform: rotate(-6deg);
 }
 .create svg { width: 17px; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
-.help, .heading button { width: 42px; padding: 0; font-size: 19px }
+.help, .heading button { width: 44px; padding: 0; font-size: 19px }
 main {
   --height: 100vh;
   --keyboard: calc(3 * var(--key) + 12px);
@@ -190,6 +191,10 @@ dialog[open] { animation: aik-rise 200ms var(--ease-out) }
 dialog::backdrop { background: #16003388 }
 .heading { margin-bottom: 20px }
 dialog p, .result p { color: var(--muted); font-size: 15px }
+dialog .error { color: #a71a38 }
+input[aria-invalid] { border-color: #a71a38 }
+.contact { display: inline-block; padding: 12px 0 }
+.wait .actions { justify-content: flex-start }
 ul { padding: 0; display: grid; gap: 6px }
 li { --cell: 38px }
 input, textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #aaa2b6; margin: 8px 0 }
@@ -200,8 +205,8 @@ p:empty { margin: 0 }
   .bar { gap: 7px; padding: 0 10px }
   h1 { font-size: clamp(17px, 5vw, 24px); gap: 7px }
   .logo { height: 30px; width: 30px; font-size: 19px; border-radius: 8px }
-  .create, .help { font-size: 12px; min-height: 36px; padding: 0 10px; gap: 3px }
-  .help { font-size: 17px; width: 36px; padding: 0 }
+  .create, .help { font-size: 12px; padding: 0 10px; gap: 3px }
+  .help { font-size: 17px; width: 44px; padding: 0 }
   .status { font-size: 13px }
   .tile { border-radius: 10px }
   #keyboard .row { gap: 3px }
@@ -241,6 +246,6 @@ p:empty { margin: 0 }
   .aik-launch__mark span, .aik-launch__mark b, .aik-launch__title, dialog[open] { animation-name: aik-fade }
   .aik-loader__dots i, .aik-skeleton::after { animation-name: aik-pulse }
   button, .button { transition: none }
-  button:enabled:hover, button:active, .button:hover { transform: none }
+  button:enabled:hover, .button:hover, button:enabled:active, .button:active { transform: none }
 }
-main:focus { outline: none }
+main:focus, .result:focus { outline: none }

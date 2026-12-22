@@ -40,12 +40,20 @@ if (launching.value) {
 onUnmounted(cleanup)
 
 const loading = ref(true)
+const showLoader = ref(false)
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 const failed = ref(false)
 
 async function load() {
   loading.value = true
   failed.value = false
   const controller = new AbortController()
+  // Show the loader only after 300 ms, then keep it for at least 500 ms.
+  let shownAt = 0
+  const loaderTimer = window.setTimeout(() => {
+    showLoader.value = true
+    shownAt = performance.now()
+  }, 300)
   const timeout = window.setTimeout(() => controller.abort(), 8000)
   try {
     const url = import.meta.env.VITE_WORD_LIST_URL ?? '/words.js'
@@ -54,6 +62,9 @@ async function load() {
     failed.value = true
   } finally {
     clearTimeout(timeout)
+    clearTimeout(loaderTimer)
+    if (shownAt) await wait(500 - (performance.now() - shownAt))
+    showLoader.value = false
     loading.value = false
   }
 }
@@ -70,14 +81,16 @@ load()
     </div>
   </div>
   <div :inert="launching ? '' : undefined">
-    <div v-if="loading" class="wait" role="status">
+    <div v-if="loading" class="wait" role="status"><template v-if="showLoader">
       <p class="aik-loader__line">Woordenlijst laden<span aria-hidden="true" class="aik-loader__dots"><i/><i/><i/></span></p>
-      <div class="aik-skeleton" aria-busy="true"></div>
+      <div class="aik-skeleton" aria-busy="true"></div></template>
     </div>
     <div v-else-if="failed" class="wait">
       <p role="alert">De woordenlijst kon niet laden. Je kunt met de korte basislijst spelen.</p>
-      <button class="primary" @click="load">Opnieuw proberen</button>
-      <button @click="failed = false">Gebruik de basislijst</button>
+      <div class="actions">
+        <button class="primary" @click="load">Opnieuw proberen</button>
+        <button @click="failed = false">Gebruik de basislijst</button>
+      </div>
     </div>
     <Game v-else />
   </div>

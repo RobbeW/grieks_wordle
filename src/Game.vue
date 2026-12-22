@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, reactive } from 'vue'
+import { computed, nextTick, onUnmounted, ref, reactive } from 'vue'
 import { allWords, getWordOfTheDay } from './words'
 import { describe, feedback, LetterState } from './types'
-import { alphabet, dictionary, encode, hint, host, language, mark, normalize, shortGuess, title, unknown, victory } from './variant'
+import { alphabet, dictionary, encode, hint, host, language, mark, normalize, shortGuess, title, unknown, victory, wrongKey } from './variant'
 import Keyboard from './Keyboard.vue'
 
 const examples = [LetterState.CORRECT, LetterState.PRESENT, LetterState.ABSENT]
@@ -15,14 +15,18 @@ const index = ref(0)
 const row = computed(() => board[index.value])
 const finished = ref(false)
 const won = ref(false)
-const message = ref('')
+// Lead text is in the puzzle's language, text is Dutch.
+const message = ref<{ lead: string, text: string } | null>(null)
 const announcement = ref('')
 const playArea = ref<HTMLElement>()
+const result = ref<HTMLElement>()
 const help = ref<HTMLDialogElement>()
 const custom = ref<HTMLDialogElement>()
 const word = ref('')
+const wordInput = ref<HTMLInputElement>()
 const link = ref('')
 const notice = ref('')
+const wordError = ref('')
 const lookup = computed(() =>
   'https://www.perseus.tufts.edu/hopper/morph?l=' + encodeURIComponent(answer.toLowerCase()) + '&la=' + dictionary
 )
@@ -40,6 +44,8 @@ function handleKeyboard(event: KeyboardEvent) {
       playArea.value?.focus({ preventScroll: true })
     }
     onKey(event.key)
+  } else if (/^\p{L}$/u.test(event.key)) {
+    message.value = wrongKey
   }
 }
 window.addEventListener('keydown', handleKeyboard)
@@ -47,7 +53,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeyboard))
 
 function onKey(key: string) {
   if (finished.value || help.value?.open || custom.value?.open) return
-  message.value = ''
+  message.value = null
   if (key === 'Enter') return submit()
   const tile = key === 'Backspace'
     ? [...row.value].reverse().find(t => t.letter)
@@ -118,13 +124,17 @@ function submit() {
   announcement.value = currentRow.map(t => describe(t.letter, t.state)).join('. ')
   won.value = guess === answer
   finished.value = won.value || index.value === board.length - 1
-  if (!finished.value) index.value++
+  if (finished.value) {
+    // The keyboard disappears, so move focus to what replaces it.
+    nextTick(() => result.value?.focus({ preventScroll: true }))
+  } else index.value++
 }
 
 function generate() {
   const value = normalize(word.value.trim())
   if (value.length !== 5 || ![...value].every(c => alphabet.test(c))) {
-    notice.value = 'Gebruik precies vijf letters. ' + hint
+    wordError.value = 'Gebruik precies vijf letters.'
+    wordInput.value?.focus()
     return
   }
   link.value = 'https://' + host + '/?' + encode(value)
@@ -162,8 +172,8 @@ function share() {
   </header>
   <main ref="playArea" tabindex="-1">
     <div class="status" role="status" :class="{ error: message }">
-      <template v-if="message">{{ message }}</template>
-      <template v-else-if="finished">{{ won ? victory : 'Het juiste woord' }} <strong :lang="language">{{ answer.toUpperCase() }}</strong></template>
+      <span v-if="message"><template v-if="message.lead"><span :lang="language">{{ message.lead }}</span> · </template>{{ message.text }}</span>
+      <template v-else-if="finished"><span v-if="won"><template v-if="victory.lead"><span :lang="language">{{ victory.lead }}</span>{{ ' ' }}</template>{{ victory.text }}</span><template v-else>Het juiste woord</template> <strong :lang="language">{{ answer.toUpperCase() }}</strong></template>
       <template v-else>Raad het woord in zes pogingen</template>
     </div>
     <div class="board" role="group" aria-label="Speelbord">
@@ -178,7 +188,7 @@ function share() {
     </div>
     <span class="sr" aria-live="polite">{{ announcement }}</span>
     <Keyboard v-if="!finished" :letter-states="letterStates" @key="onKey" />
-    <section v-else class="result" aria-label="Resultaat">
+    <section v-else ref="result" class="result" tabindex="-1" aria-label="Resultaat">
       <p>{{ won ? 'Geraden in ' + (index + 1) + ' van 6 pogingen' : 'Geen pogingen meer' }}</p>
       <div class="actions">
         <button class="primary" @click="share">Deel resultaat</button>
@@ -203,19 +213,21 @@ function share() {
     </ul>
     <p>{{ hint }}</p>
     <p>Met <b>Eigen woord</b> maak je een puzzel voor iemand anders. Na afloop kun je het antwoord opzoeken in Perseus.</p>
-    <a href="https://www.robbewulgaert.be" target="_blank" rel="noopener noreferrer">Vragen of opmerkingen? ↗</a>
+    <a class="contact" href="https://www.robbewulgaert.be" target="_blank" rel="noopener noreferrer">Vragen of opmerkingen? ↗</a>
   </dialog>
 
-  <dialog ref="custom" aria-labelledby="customTitle" @close="notice = ''">
+  <dialog ref="custom" aria-labelledby="customTitle" @close="notice = ''; wordError = ''">
     <div class="heading">
       <h2 id="customTitle">Eigen woord</h2>
       <button aria-label="Sluiten" @click="custom?.close()">×</button>
     </div>
     <form @submit.prevent="generate">
       <label for="word">Kies een woord van vijf letters</label>
-      <input id="word" v-model="word" autofocus autocomplete="off" :spellcheck="false"
-             @input="link = ''; notice = ''" />
-      <p>{{ hint }}</p>
+      <input id="word" ref="wordInput" v-model="word" autofocus autocomplete="off" :spellcheck="false"
+             :aria-invalid="wordError ? 'true' : undefined" aria-describedby="wordError wordHint"
+             @input="link = ''; notice = ''; wordError = ''" />
+      <p id="wordError" class="error" role="alert">{{ wordError }}</p>
+      <p id="wordHint">{{ hint }}</p>
       <input v-if="link" readonly aria-label="Deellink" :value="link" />
       <div class="actions">
         <button class="primary">Maak link</button>
